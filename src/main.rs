@@ -2,11 +2,7 @@
 
 pub mod app;
 pub mod canvas;
-pub mod dsl;
-pub mod export;
-pub mod model;
-pub mod samples;
-pub mod symbols;
+pub use kairozu::{dsl, export, model, samples, symbols};
 
 use app::KairozuApp;
 use gpui_kit::*;

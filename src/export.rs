@@ -1,6 +1,8 @@
 use crate::model::Circuit;
 use crate::symbols::{component_world_primitives, FillKind, PathCmd, Primitive, TextAnchor};
-use anyhow::{anyhow, Context, Result};
+#[cfg(not(target_arch = "wasm32"))]
+use anyhow::anyhow;
+use anyhow::{Context, Result};
 use std::fmt::Write as _;
 
 /// Visual styling options for SVG / PNG schematic export.
@@ -210,6 +212,7 @@ pub fn export_svg(circuit: &Circuit, opts: &ExportOptions) -> String {
 }
 
 /// Rasterize a `Circuit` to high-DPI anti-aliased PNG bytes using `resvg` + `tiny-skia`.
+#[cfg(not(target_arch = "wasm32"))]
 pub fn export_png_bytes(circuit: &Circuit, opts: &ExportOptions, dpi_scale: f32) -> Result<Vec<u8>> {
     let svg_text = export_svg(circuit, opts);
     let mut usvg_opts = resvg::usvg::Options::default();

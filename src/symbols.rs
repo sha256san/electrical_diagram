@@ -1,4 +1,5 @@
 use crate::model::{Component, ComponentKind, GridPoint, SymbolStandard};
+use serde::Serialize;
 
 /// Pin definition in component-local integer grid coordinates.
 #[derive(Copy, Clone, Debug)]
@@ -11,7 +12,7 @@ pub struct PinDef {
 }
 
 /// Fill style for closed vector paths and circles.
-#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+#[derive(Copy, Clone, Debug, PartialEq, Eq, Serialize)]
 pub enum FillKind {
     None,
     /// Filled with schematic background color (masks grid lines behind component bodies/circles).
@@ -21,7 +22,7 @@ pub enum FillKind {
 }
 
 /// Affine-invariant vector path command in grid units.
-#[derive(Copy, Clone, Debug)]
+#[derive(Copy, Clone, Debug, Serialize)]
 pub enum PathCmd {
     MoveTo(f32, f32),
     LineTo(f32, f32),
@@ -52,7 +53,7 @@ impl PathCmd {
 }
 
 /// Text alignment anchor.
-#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+#[derive(Copy, Clone, Debug, PartialEq, Eq, Serialize)]
 pub enum TextAnchor {
     Center,
     Left,
@@ -60,7 +61,7 @@ pub enum TextAnchor {
 }
 
 /// High-level vector primitive in world or local grid coordinates.
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Serialize)]
 pub enum Primitive {
     Path {
         commands: Vec<PathCmd>,

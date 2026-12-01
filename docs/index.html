@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kairozu — 電気回路図スタジオ (Web / GitHub Pages)</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top 2-Row Toolbar -->
+    <header class="toolbar">
+      <div class="toolbar-row toolbar-row-1">
+        <div class="toolbar-group">
+          <div class="brand-badge">⚡ Kairozu</div>
+          <button id="btn-new" class="btn btn-ghost">新規</button>
+          <button id="btn-open" class="btn btn-outline">開く</button>
+          <input id="file-open-input" type="file" accept=".krz,.json,.txt" hidden />
+          <button id="btn-save-krz" class="btn btn-outline">保存(.krz)</button>
+          <button id="btn-save-json" class="btn btn-ghost">JSON保存</button>
+          <span class="sep"></span>
+          <button id="btn-undo" class="btn btn-ghost" disabled>↶ 戻す</button>
+          <button id="btn-redo" class="btn btn-ghost" disabled>↷ やり直し</button>
+        </div>
+
+        <div class="toolbar-group">
+          <button id="btn-standard" class="btn btn-info-outline">規格: 新JIS / IEC</button>
+          <button id="btn-grid" class="btn btn-ghost">グリッド: ON</button>
+          <button id="btn-zoom-out" class="btn btn-ghost" title="縮小">−</button>
+          <button id="btn-fit" class="btn btn-ghost" title="全体表示にフィット">100%</button>
+          <button id="btn-zoom-in" class="btn btn-ghost" title="拡大">＋</button>
+          <span class="sep"></span>
+          <button id="btn-exp-svg" class="btn btn-primary">SVG出力</button>
+          <button id="btn-exp-png" class="btn btn-success">PNG出力</button>
+        </div>
+      </div>
+
+      <div class="toolbar-row toolbar-row-2">
+        <div class="toolbar-group">
+          <button id="tool-select" class="btn btn-xs btn-primary">選択 (V)</button>
+          <button id="tool-wire" class="btn btn-xs btn-outline">直交配線 (W)</button>
+          <button id="tool-wire-diag" class="btn btn-xs btn-outline">斜め配線 (D)</button>
+          <span class="sep sep-sm"></span>
+          <button id="btn-rot" class="btn btn-xs btn-outline" disabled>90° (R)</button>
+          <button id="btn-rot-45" class="btn btn-xs btn-outline" disabled>45° (E)</button>
+          <button id="btn-flip" class="btn btn-xs btn-outline" disabled>反転 (F)</button>
+          <button id="btn-dup" class="btn btn-xs btn-ghost" disabled>複製</button>
+          <button id="btn-del" class="btn btn-xs btn-danger-outline" disabled>削除</button>
+        </div>
+
+        <div class="toolbar-group sample-bar">
+          <span class="sample-label">サンプル:</span>
+          <div id="sample-buttons" class="sample-buttons"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main 3-Pane Workspace -->
+    <main class="workspace">
+      <!-- Left: 35-Component Palette -->
+      <aside class="palette-pane">
+        <div class="pane-header palette-header">
+          <div class="pane-title">素子ライブラリ (クリックで配置)</div>
+          <div id="category-pills" class="category-pills"></div>
+        </div>
+        <div id="palette-list" class="palette-list"></div>
+      </aside>
+
+      <!-- Center: Interactive Schematic Canvas -->
+      <section class="canvas-pane" id="canvas-container" tabindex="0">
+        <canvas id="schematic-canvas"></canvas>
+        <div id="mode-banner" class="mode-banner hidden"></div>
+        <div id="loading-overlay" class="loading-overlay">
+          <div class="loading-card">⚡ Kairozu WebAssembly エンジンを読み込み中...</div>
+        </div>
+      </section>
+
+      <!-- Draggable Vertical Splitter -->
+      <div id="right-splitter" class="splitter-v" title="ドラッグしてエディタ幅を調整"></div>
+
+      <!-- Right: Live .krz DSL Code Editor + Property Inspector -->
+      <aside class="right-pane" id="right-pane">
+        <div class="code-section">
+          <div class="pane-header code-header">
+            <div class="code-header-left">
+              <span class="pane-title">専用回路コード (.krz)</span>
+              <span id="sync-badge" class="sync-badge sync-ok">● 双方向同期中</span>
+            </div>
+            <div class="code-header-actions">
+              <button id="btn-format-dsl" class="btn btn-xs btn-ghost">コード整形</button>
+              <button id="btn-dsl-help" class="btn btn-xs btn-outline">? 文法ヘルプ</button>
+            </div>
+          </div>
+
+          <div id="dsl-help-panel" class="dsl-help hidden">
+            <div><strong>【専用コード (.krz) の書き方】</strong></div>
+            <div>・規格指定: <code>style jis</code> または <code>style ansi</code></div>
+            <div>・素子配置: <code>&lt;種別&gt; &lt;ID&gt; (x, y) [rot=0|45|90|135|180|225|270|315] [flip] ["定数"] [label="名"]</code></div>
+            <div>　例: <code>R R1 (12, 6) rot=315 "1kΩ"</code> / <code>OPAMP U1 (14, 8) flip "TL072"</code></div>
+            <div>・配線記述: <code>wire R1.b -&gt; U1.in+</code> (直交自動) / <code>wire (10, 8) -- (14, 4)</code> (斜め直線)</div>
+            <div>・注釈文字: <code>TEXT (10, 3) "fc = 1 / (2πRC)"</code></div>
+          </div>
+
+          <div class="code-editor-wrap">
+            <textarea
+              id="code-editor"
+              class="code-editor"
+              spellcheck="false"
+              autocomplete="off"
+              autocapitalize="off"
+              aria-label="専用回路コードエディタ"
+            ></textarea>
+          </div>
+
+          <div id="dsl-error-bar" class="dsl-error-bar hidden"></div>
+        </div>
+
+        <div class="inspector-section">
+          <div class="pane-header inspector-header">
+            <span class="pane-title">プロパティ・回路情報</span>
+          </div>
+          <div id="inspector-body" class="inspector-body"></div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Bottom Status Bar -->
+    <footer class="status-bar">
+      <div id="status-message" class="status-message">
+        準備完了 — 左パレットから素子を配置、または右エディタで専用コードを直接編集できます
+      </div>
+      <div class="status-right">
+        <span id="status-coords">グリッド (0, 0)</span>
+        <span id="status-standard">規格: 新JIS / IEC</span>
+        <span id="status-zoom">ズーム: 100%</span>
+        <a
+          class="status-repo-link"
+          href="https://github.com/sha256san/electrical_diagram"
+          target="_blank"
+          rel="noopener noreferrer"
+        >GitHub</a>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

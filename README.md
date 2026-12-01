@@ -29,6 +29,19 @@
 
 ## 起動方法
 
+### 1. ブラウザ版（GitHub Pages / WebAssembly）
+
+Rust コア（35素子・新旧JIS切替・45°斜め配置・斜め配線・`.krz` DSL 双方向同期・SVG/PNG出力）を WebAssembly 化して `docs/` に同梱しているため、インストール不要でブラウザ上から直接描画・編集できます。
+
+- **公開URL**: https://sha256san.github.io/electrical_diagram/
+  - GitHub リポジトリの **Settings → Pages** にて、Source を **`GitHub Actions`**（または **`Deploy from a branch` → `main` / `/docs`**）に設定すると即座に公開されます。
+- Rust コアを更新した後に WebAssembly (`docs/kairozu_web.wasm`) をローカル再ビルドする場合:
+  ```powershell
+  .\build-web.ps1
+  ```
+
+### 2. デスクトップ版（GPUI ネイティブアプリ）
+
 ```powershell
 # PowerShell から起動（LLVM/GNU環境向けの windres/ar シムも自動設定します）
 .\run.ps1
