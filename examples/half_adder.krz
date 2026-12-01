@@ -1,0 +1,19 @@
+# Kairozu 回路記述コード (.krz)
+title "半加算器 (Half Adder)"
+style jis
+
+# 素子一覧
+PORT  PA    ( 4,  6) "A"
+PORT  PB    ( 4,  8) "B"
+XOR   U1    (13,  7) "XOR"
+AND   U2    (13, 13) "AND"
+PORT  PS    (18,  7) rot=180 "S (和)"
+PORT  PC    (18, 13) rot=180 "C (桁上げ)"
+
+# 配線（(8, 8) は交差のみで非接続、(8, 6) と (6, 8) は自動接続点）
+wire PA -> (8, 6) -> U1.a
+wire (8, 6) -> (8, 12) -> U2.a
+wire PB -> (6, 8) -> U1.b
+wire (6, 8) -> (6, 14) -> U2.b
+wire U1.y -> PS
+wire U2.y -> PC

@@ -1,0 +1,21 @@
+# Kairozu 回路記述コード (.krz)
+title "オペアンプ非反転増幅回路"
+style jis
+
+# 素子一覧
+PORT  Vin   ( 4,  9) "Vin"
+OPAMP U1    (13,  8) flip "TL072"
+R     R1    ( 9, 13) "10kΩ"
+R     Rf    (15, 13) "100kΩ"
+PORT  Vout  (21,  8) rot=180 "Vout"
+GND   G1    ( 5, 13)
+TEXT  TXT1  (13,  4) "Av = 1 + Rf / R1 = 11 (20.8 dB)"
+
+# 配線
+wire Vin -> U1.in+
+wire G1 -> R1.a
+wire R1.b -> (11, 13) -> Rf.a
+wire (11, 13) -> (9, 13)
+wire U1.in- -> (9, 7) -> (9, 11) -> (11, 11) -> (11, 13)
+wire Rf.b -> (18, 13) -> (18, 8) -> U1.out
+wire (18, 8) -> Vout
