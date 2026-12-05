@@ -189,6 +189,37 @@ wire (10, 6) -- (10, 12)
     }
 
     #[test]
+    fn sequence_control_and_bulb_sample_parses_and_renders_jis_and_ansi() {
+        let sample = SAMPLES
+            .iter()
+            .find(|s| s.name.contains("シーケンス"))
+            .expect("sequence control sample exists");
+        let parsed = parse_dsl(sample.dsl).expect("parse sequence sample");
+        assert!(parsed.components.iter().any(|c| c.kind == ComponentKind::PushButtonNc));
+        assert!(parsed.components.iter().any(|c| c.kind == ComponentKind::Relay));
+        assert!(parsed.components.iter().any(|c| c.kind == ComponentKind::TimerRelay));
+        assert!(parsed.components.iter().any(|c| c.kind == ComponentKind::TimerContactNo));
+        assert!(parsed.components.iter().any(|c| c.kind == ComponentKind::TimerContactNc));
+        assert!(parsed.components.iter().any(|c| c.kind == ComponentKind::Bulb));
+
+        for std_mode in [SymbolStandard::Jis, SymbolStandard::Ansi] {
+            let mut c = parsed.clone();
+            c.standard = std_mode;
+            let svg = export_svg(&c, &ExportOptions::default());
+            assert!(svg.contains("<svg") && svg.contains("</svg>"));
+            let png = export_png_bytes(&c, &ExportOptions::default(), 2.0)
+                .expect("sequence PNG export");
+            assert_eq!(&png[0..8], &[137, 80, 78, 71, 13, 10, 26, 10]);
+        }
+
+        // Also verify standalone SwitchNc (SWB) roundtrip
+        let swb = parse_dsl("SWB S1 (6, 6) \"b接点\"\n").expect("parse SWB");
+        assert_eq!(swb.components[0].kind, ComponentKind::SwitchNc);
+        let dsl_back = circuit_to_dsl(&swb);
+        assert!(dsl_back.contains("SWB"));
+    }
+
+    #[test]
     fn ac_source_sine_wave_stays_horizontal_when_rotated() {
         use crate::model::Rotation;
         use crate::symbols::{component_world_primitives, PathCmd, Primitive};

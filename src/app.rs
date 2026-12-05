@@ -1762,7 +1762,8 @@ impl KairozuApp {
             (Some(ComponentCategory::Sources), "電源"),
             (Some(ComponentCategory::Semiconductors), "半導体"),
             (Some(ComponentCategory::Logic), "論理"),
-            (Some(ComponentCategory::SwitchesMeters), "他"),
+            (Some(ComponentCategory::Sequence), "シーケンス"),
+            (Some(ComponentCategory::SwitchesMeters), "計器・他"),
         ];
 
         let mut list_items: Vec<AnyElement> = Vec::new();

@@ -79,6 +79,7 @@ fn category_key(cat: ComponentCategory) -> &'static str {
         ComponentCategory::Sources => "Sources",
         ComponentCategory::Semiconductors => "Semiconductors",
         ComponentCategory::Logic => "Logic",
+        ComponentCategory::Sequence => "Sequence",
         ComponentCategory::SwitchesMeters => "SwitchesMeters",
     }
 }

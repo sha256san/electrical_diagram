@@ -313,10 +313,17 @@ pub fn pin_defs(kind: ComponentKind) -> &'static [PinDef] {
         | ComponentKind::Capacitor
         | ComponentKind::Inductor
         | ComponentKind::SwitchSpst
+        | ComponentKind::SwitchNc
         | ComponentKind::PushButton
+        | ComponentKind::PushButtonNc
+        | ComponentKind::Relay
+        | ComponentKind::TimerRelay
+        | ComponentKind::TimerContactNo
+        | ComponentKind::TimerContactNc
         | ComponentKind::Voltmeter
         | ComponentKind::Ammeter
-        | ComponentKind::Lamp => TWO_PIN_AB,
+        | ComponentKind::Lamp
+        | ComponentKind::Bulb => TWO_PIN_AB,
 
         ComponentKind::PolarizedCapacitor
         | ComponentKind::DcVoltage
@@ -935,6 +942,27 @@ pub fn local_symbol_primitives(kind: ComponentKind, standard: SymbolStandard) ->
             });
         }
 
+        ComponentKind::SwitchNc => {
+            p.push(line(-2.0, 0.0, -0.86, 0.0));
+            p.push(line(0.86, 0.0, 2.0, 0.0));
+            // Fixed contact vertical catch bar at right terminal
+            p.push(line(0.70, 0.0, 0.70, -0.56));
+            // Closed movable blade resting against the fixed catch bar
+            p.push(line(-0.56, -0.04, 0.90, -0.44));
+            p.push(Primitive::Circle {
+                center: (-0.70, 0.0),
+                radius: 0.16,
+                fill: FillKind::Background,
+                stroke_scale: 1.0,
+            });
+            p.push(Primitive::Circle {
+                center: (0.70, 0.0),
+                radius: 0.16,
+                fill: FillKind::Background,
+                stroke_scale: 1.0,
+            });
+        }
+
         ComponentKind::SwitchSpdt => {
             p.push(line(-2.0, 0.0, -0.86, 0.0));
             p.push(line(0.86, -1.0, 2.0, -1.0));
@@ -954,7 +982,131 @@ pub fn local_symbol_primitives(kind: ComponentKind, standard: SymbolStandard) ->
             p.push(line(-2.0, 0.0, -0.86, 0.0));
             p.push(line(0.86, 0.0, 2.0, 0.0));
             p.push(line(-0.82, -0.42, 0.82, -0.42));
-            p.push(line(0.0, -0.42, 0.0, -0.82));
+            p.push(line(0.0, -0.42, 0.0, -0.84));
+            p.push(line(-0.34, -0.84, 0.34, -0.84));
+            p.push(Primitive::Circle {
+                center: (-0.70, 0.0),
+                radius: 0.16,
+                fill: FillKind::Background,
+                stroke_scale: 1.0,
+            });
+            p.push(Primitive::Circle {
+                center: (0.70, 0.0),
+                radius: 0.16,
+                fill: FillKind::Background,
+                stroke_scale: 1.0,
+            });
+        }
+
+        ComponentKind::PushButtonNc => {
+            p.push(line(-2.0, 0.0, -0.86, 0.0));
+            p.push(line(0.86, 0.0, 2.0, 0.0));
+            // Closed bridge resting below both terminals
+            p.push(line(-0.82, 0.19, 0.82, 0.19));
+            // Actuator stem rising upward (pressing breaks the contact)
+            p.push(line(0.0, 0.19, 0.0, -0.78));
+            p.push(line(-0.34, -0.78, 0.34, -0.78));
+            p.push(Primitive::Circle {
+                center: (-0.70, 0.0),
+                radius: 0.16,
+                fill: FillKind::Background,
+                stroke_scale: 1.0,
+            });
+            p.push(Primitive::Circle {
+                center: (0.70, 0.0),
+                radius: 0.16,
+                fill: FillKind::Background,
+                stroke_scale: 1.0,
+            });
+        }
+
+        ComponentKind::Relay => match standard {
+            SymbolStandard::Jis => {
+                // JIS C 0617 / IEC operating coil rectangle
+                p.push(line(-2.0, 0.0, -0.94, 0.0));
+                p.push(line(0.94, 0.0, 2.0, 0.0));
+                p.push(rect_prim(-0.94, -0.58, 0.94, 0.58, FillKind::Background));
+            }
+            SymbolStandard::Ansi => {
+                // Traditional Japanese sequence diagram circular relay coil
+                p.push(line(-2.0, 0.0, -0.82, 0.0));
+                p.push(line(0.82, 0.0, 2.0, 0.0));
+                p.push(Primitive::Circle {
+                    center: (0.0, 0.0),
+                    radius: 0.82,
+                    fill: FillKind::Background,
+                    stroke_scale: 1.0,
+                });
+            }
+        },
+
+        ComponentKind::TimerRelay => match standard {
+            SymbolStandard::Jis => {
+                // JIS C 0617 / IEC on-delay timer coil: rectangle + left 'X' delay block
+                p.push(line(-2.0, 0.0, -1.06, 0.0));
+                p.push(line(1.06, 0.0, 2.0, 0.0));
+                p.push(rect_prim(-1.06, -0.58, 1.06, 0.58, FillKind::Background));
+                p.push(line(-0.36, -0.58, -0.36, 0.58));
+                p.push(line_scaled(-1.06, -0.58, -0.36, 0.58, 0.85));
+                p.push(line_scaled(-1.06, 0.58, -0.36, -0.58, 0.85));
+            }
+            SymbolStandard::Ansi => {
+                // Traditional circular timer coil with lower chord marker
+                p.push(line(-2.0, 0.0, -0.85, 0.0));
+                p.push(line(0.85, 0.0, 2.0, 0.0));
+                p.push(Primitive::Circle {
+                    center: (0.0, 0.0),
+                    radius: 0.85,
+                    fill: FillKind::Background,
+                    stroke_scale: 1.0,
+                });
+                p.push(line_scaled(-0.64, 0.50, 0.64, 0.50, 0.85));
+            }
+        },
+
+        ComponentKind::TimerContactNo => {
+            // On-delay timed make contact (限時動作a接点) with JIS parachute arc
+            p.push(line(-2.0, 0.0, -0.86, 0.0));
+            p.push(line(0.86, 0.0, 2.0, 0.0));
+            p.push(line(-0.56, -0.08, 0.65, -0.72));
+            p.push(line_scaled(0.05, -0.40, 0.05, 0.28, 0.85));
+            p.push(Primitive::Path {
+                commands: vec![
+                    PathCmd::MoveTo(-0.35, 0.10),
+                    PathCmd::CubicTo((-0.18, 0.36), (0.28, 0.36), (0.45, 0.10)),
+                ],
+                fill: FillKind::None,
+                stroke_scale: 0.9,
+            });
+            p.push(Primitive::Circle {
+                center: (-0.70, 0.0),
+                radius: 0.16,
+                fill: FillKind::Background,
+                stroke_scale: 1.0,
+            });
+            p.push(Primitive::Circle {
+                center: (0.70, 0.0),
+                radius: 0.16,
+                fill: FillKind::Background,
+                stroke_scale: 1.0,
+            });
+        }
+
+        ComponentKind::TimerContactNc => {
+            // On-delay timed break contact (限時動作b接点) with JIS parachute arc
+            p.push(line(-2.0, 0.0, -0.86, 0.0));
+            p.push(line(0.86, 0.0, 2.0, 0.0));
+            p.push(line(0.70, 0.0, 0.70, -0.56));
+            p.push(line(-0.56, -0.04, 0.90, -0.44));
+            p.push(line_scaled(0.05, -0.21, 0.05, 0.40, 0.85));
+            p.push(Primitive::Path {
+                commands: vec![
+                    PathCmd::MoveTo(-0.35, 0.22),
+                    PathCmd::CubicTo((-0.18, 0.48), (0.28, 0.48), (0.45, 0.22)),
+                ],
+                fill: FillKind::None,
+                stroke_scale: 0.9,
+            });
             p.push(Primitive::Circle {
                 center: (-0.70, 0.0),
                 radius: 0.16,
@@ -1019,6 +1171,28 @@ pub fn local_symbol_primitives(kind: ComponentKind, standard: SymbolStandard) ->
             let d = 0.85 * 0.707_106_77;
             p.push(line(-d, -d, d, d));
             p.push(line(-d, d, d, -d));
+        }
+
+        ComponentKind::Bulb => {
+            // Miniature incandescent light bulb (豆電球) with glowing filament loop inside globe
+            p.push(line(-2.0, 0.0, -0.85, 0.0));
+            p.push(line(0.85, 0.0, 2.0, 0.0));
+            p.push(Primitive::Circle {
+                center: (0.0, 0.0),
+                radius: 0.85,
+                fill: FillKind::Background,
+                stroke_scale: 1.0,
+            });
+            p.push(Primitive::Path {
+                commands: vec![
+                    PathCmd::MoveTo(-0.85, 0.0),
+                    PathCmd::LineTo(-0.40, 0.0),
+                    PathCmd::CubicTo((-0.40, -0.58), (0.40, -0.58), (0.40, 0.0)),
+                    PathCmd::LineTo(0.85, 0.0),
+                ],
+                fill: FillKind::None,
+                stroke_scale: 0.95,
+            });
         }
 
         ComponentKind::TextLabel => {}
@@ -1133,6 +1307,46 @@ pub fn component_world_primitives(comp: &Component, standard: SymbolStandard) ->
             out.push(line_scaled(px - 0.12, py, px + 0.12, py, 0.85));
             out.push(line_scaled(px, py - 0.12, px, py + 0.12, 0.85));
         }
+        ComponentKind::Relay => {
+            let inner = if comp.show_label
+                && !comp.label.is_empty()
+                && comp.label.chars().count() <= 4
+            {
+                comp.label.clone()
+            } else {
+                "RY".to_string()
+            };
+            out.push(Primitive::Text {
+                pos: (cx, cy),
+                text: inner,
+                size_scale: 0.72,
+                anchor: TextAnchor::Center,
+                bold: true,
+                is_secondary: false,
+            });
+        }
+        ComponentKind::TimerRelay => {
+            let inner = if comp.show_label
+                && !comp.label.is_empty()
+                && comp.label.chars().count() <= 4
+            {
+                comp.label.clone()
+            } else {
+                "T".to_string()
+            };
+            let pos = match standard {
+                SymbolStandard::Jis => xform(0.35, 0.0),
+                SymbolStandard::Ansi => (cx, cy - 0.08),
+            };
+            out.push(Primitive::Text {
+                pos,
+                text: inner,
+                size_scale: 0.70,
+                anchor: TextAnchor::Center,
+                bold: true,
+                is_secondary: false,
+            });
+        }
         _ => {}
     }
 
@@ -1225,7 +1439,13 @@ pub fn component_world_primitives(comp: &Component, standard: SymbolStandard) ->
             }
         }
         _ => {
-            let show_lbl = comp.show_label && !comp.label.is_empty();
+            let label_drawn_inside = matches!(
+                comp.kind,
+                ComponentKind::Relay | ComponentKind::TimerRelay
+            ) && comp.show_label
+                && !comp.label.is_empty()
+                && comp.label.chars().count() <= 4;
+            let show_lbl = comp.show_label && !comp.label.is_empty() && !label_drawn_inside;
             let show_val = !comp.value.is_empty();
             if show_lbl || show_val {
                 let is_diagonal = comp.rotation.is_diagonal();
@@ -1246,10 +1466,18 @@ pub fn component_world_primitives(comp: &Component, standard: SymbolStandard) ->
                     | ComponentKind::CurrentSource
                     | ComponentKind::Voltmeter
                     | ComponentKind::Ammeter
-                    | ComponentKind::Lamp => 1.28,
+                    | ComponentKind::Lamp
+                    | ComponentKind::Bulb
+                    | ComponentKind::Relay
+                    | ComponentKind::TimerRelay
+                    | ComponentKind::PushButton
+                    | ComponentKind::PushButtonNc => 1.30,
                     ComponentKind::DcVoltage
                     | ComponentKind::Capacitor
-                    | ComponentKind::PolarizedCapacitor => 1.15,
+                    | ComponentKind::PolarizedCapacitor
+                    | ComponentKind::TimerContactNo
+                    | ComponentKind::TimerContactNc => 1.18,
+                    ComponentKind::SwitchSpst | ComponentKind::SwitchNc => 1.08,
                     _ => 0.92,
                 };
 

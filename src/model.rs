@@ -206,6 +206,7 @@ pub enum ComponentCategory {
     Sources,
     Semiconductors,
     Logic,
+    Sequence,
     SwitchesMeters,
 }
 
@@ -215,6 +216,7 @@ impl ComponentCategory {
         Self::Sources,
         Self::Semiconductors,
         Self::Logic,
+        Self::Sequence,
         Self::SwitchesMeters,
     ];
 
@@ -224,7 +226,8 @@ impl ComponentCategory {
             Self::Sources => "電源・接地・端子",
             Self::Semiconductors => "半導体・オペアンプ",
             Self::Logic => "論理ゲート",
-            Self::SwitchesMeters => "スイッチ・計器・注釈",
+            Self::Sequence => "シーケンス制御・接点",
+            Self::SwitchesMeters => "計器・電球・注釈",
         }
     }
 }
@@ -264,13 +267,21 @@ pub enum ComponentKind {
     NandGate,
     NorGate,
     XorGate,
-    // Switches, Meters & Misc
+    // Sequence Control & Switches
     SwitchSpst,
+    SwitchNc,
     SwitchSpdt,
     PushButton,
+    PushButtonNc,
+    Relay,
+    TimerRelay,
+    TimerContactNo,
+    TimerContactNc,
+    // Meters, Bulbs & Misc
     Voltmeter,
     Ammeter,
     Lamp,
+    Bulb,
     TextLabel,
 }
 
@@ -308,13 +319,21 @@ impl ComponentKind {
         Self::NandGate,
         Self::NorGate,
         Self::XorGate,
-        // Switches, Meters & Misc
+        // Sequence Control & Switches
         Self::SwitchSpst,
+        Self::SwitchNc,
         Self::SwitchSpdt,
         Self::PushButton,
+        Self::PushButtonNc,
+        Self::Relay,
+        Self::TimerRelay,
+        Self::TimerContactNo,
+        Self::TimerContactNc,
+        // Meters, Bulbs & Misc
         Self::Voltmeter,
         Self::Ammeter,
         Self::Lamp,
+        Self::Bulb,
         Self::TextLabel,
     ];
 
@@ -353,11 +372,19 @@ impl ComponentKind {
             | Self::XorGate => ComponentCategory::Logic,
 
             Self::SwitchSpst
+            | Self::SwitchNc
             | Self::SwitchSpdt
             | Self::PushButton
-            | Self::Voltmeter
+            | Self::PushButtonNc
+            | Self::Relay
+            | Self::TimerRelay
+            | Self::TimerContactNo
+            | Self::TimerContactNc => ComponentCategory::Sequence,
+
+            Self::Voltmeter
             | Self::Ammeter
             | Self::Lamp
+            | Self::Bulb
             | Self::TextLabel => ComponentCategory::SwitchesMeters,
         }
     }
@@ -392,12 +419,19 @@ impl ComponentKind {
             Self::NandGate => "NANDゲート",
             Self::NorGate => "NORゲート",
             Self::XorGate => "XORゲート",
-            Self::SwitchSpst => "スイッチ (SW)",
-            Self::SwitchSpdt => "切替スイッチ (SPDT)",
-            Self::PushButton => "押しボタン (PB)",
+            Self::SwitchSpst => "a接点 / スイッチ (SW)",
+            Self::SwitchNc => "b接点 / 常閉 (SWB)",
+            Self::SwitchSpdt => "c接点 / 切替 (SPDT)",
+            Self::PushButton => "押しボタン a接点 (PB)",
+            Self::PushButtonNc => "押しボタン b接点 (PBB)",
+            Self::Relay => "リレーコイル (RY)",
+            Self::TimerRelay => "タイマーリレー (TMR)",
+            Self::TimerContactNo => "限時a接点 (TA)",
+            Self::TimerContactNc => "限時b接点 (TB)",
             Self::Voltmeter => "電圧計 (V)",
             Self::Ammeter => "電流計 (A)",
-            Self::Lamp => "ランプ (LAMP)",
+            Self::Lamp => "表示灯・ランプ (LAMP)",
+            Self::Bulb => "豆電球 (BULB)",
             Self::TextLabel => "テキスト注釈",
         }
     }
@@ -433,12 +467,19 @@ impl ComponentKind {
             Self::NandGate => "NAND",
             Self::NorGate => "NOR",
             Self::XorGate => "XOR",
-            Self::SwitchSpst => "SW",
-            Self::SwitchSpdt => "SPDT",
-            Self::PushButton => "PB",
+            Self::SwitchSpst => "a接",
+            Self::SwitchNc => "b接",
+            Self::SwitchSpdt => "c接",
+            Self::PushButton => "PBa",
+            Self::PushButtonNc => "PBb",
+            Self::Relay => "RY",
+            Self::TimerRelay => "TMR",
+            Self::TimerContactNo => "Ta",
+            Self::TimerContactNc => "Tb",
             Self::Voltmeter => "(V)",
             Self::Ammeter => "(A)",
             Self::Lamp => "(X)",
+            Self::Bulb => "電球",
             Self::TextLabel => "Aa",
         }
     }
@@ -475,11 +516,18 @@ impl ComponentKind {
             Self::NorGate => "NOR",
             Self::XorGate => "XOR",
             Self::SwitchSpst => "SW",
+            Self::SwitchNc => "SWB",
             Self::SwitchSpdt => "SPDT",
             Self::PushButton => "PB",
+            Self::PushButtonNc => "PBB",
+            Self::Relay => "RY",
+            Self::TimerRelay => "TMR",
+            Self::TimerContactNo => "TA",
+            Self::TimerContactNc => "TB",
             Self::Voltmeter => "VM",
             Self::Ammeter => "AM",
             Self::Lamp => "LAMP",
+            Self::Bulb => "BULB",
             Self::TextLabel => "TEXT",
         }
     }
@@ -515,12 +563,19 @@ impl ComponentKind {
             "NAND" => Some(Self::NandGate),
             "NOR" => Some(Self::NorGate),
             "XOR" | "EXOR" => Some(Self::XorGate),
-            "SW" | "SWITCH" | "SPST" => Some(Self::SwitchSpst),
-            "SPDT" | "SW2" => Some(Self::SwitchSpdt),
-            "PB" | "BUTTON" | "PUSHBUTTON" => Some(Self::PushButton),
+            "SW" | "SWITCH" | "SPST" | "NO" | "SWA" | "CONTACT_A" => Some(Self::SwitchSpst),
+            "SWB" | "NC" | "SWITCH_NC" | "SPST_NC" | "CONTACT_B" => Some(Self::SwitchNc),
+            "SPDT" | "SW2" | "SWC" | "CONTACT_C" => Some(Self::SwitchSpdt),
+            "PB" | "BUTTON" | "PUSHBUTTON" | "PBA" | "PB_NO" => Some(Self::PushButton),
+            "PBB" | "PB_NC" | "PB_B" | "PUSHBUTTON_NC" | "STOP" => Some(Self::PushButtonNc),
+            "RY" | "RELAY" | "CR" | "MC" | "RELAY_COIL" => Some(Self::Relay),
+            "TMR" | "TIMER" | "TIMER_RELAY" | "TD" | "ON_DELAY" => Some(Self::TimerRelay),
+            "TA" | "T_NO" | "TIMER_A" | "TD_NO" | "TIMER_NO" => Some(Self::TimerContactNo),
+            "TB" | "T_NC" | "TIMER_B" | "TD_NC" | "TIMER_NC" => Some(Self::TimerContactNc),
             "VM" | "VOLTMETER" => Some(Self::Voltmeter),
             "AM" | "AMMETER" => Some(Self::Ammeter),
-            "LAMP" | "BULB" => Some(Self::Lamp),
+            "LAMP" | "PL" | "PILOT_LAMP" => Some(Self::Lamp),
+            "BULB" | "MAME" | "MINIBULB" | "MINI_BULB" | "LIGHTBULB" | "DENKYU" => Some(Self::Bulb),
             "TEXT" | "LABEL" | "NOTE" => Some(Self::TextLabel),
             _ => None,
         }
@@ -550,10 +605,14 @@ impl ComponentKind {
             | Self::NandGate
             | Self::NorGate
             | Self::XorGate => "U",
-            Self::SwitchSpst | Self::SwitchSpdt | Self::PushButton => "SW",
+            Self::SwitchSpst | Self::SwitchNc | Self::SwitchSpdt => "SW",
+            Self::PushButton | Self::PushButtonNc => "PB",
+            Self::Relay => "RY",
+            Self::TimerRelay | Self::TimerContactNo | Self::TimerContactNc => "T",
             Self::Voltmeter => "VM",
             Self::Ammeter => "AM",
             Self::Lamp => "LP",
+            Self::Bulb => "BL",
             Self::TextLabel => "TXT",
         }
     }
@@ -571,6 +630,7 @@ impl ComponentKind {
             Self::AcSource => "AC 100V",
             Self::CurrentSource => "1mA",
             Self::Vcc => "+5V",
+            Self::TimerRelay => "5s",
             Self::TextLabel => "注釈テキスト",
             _ => "",
         }

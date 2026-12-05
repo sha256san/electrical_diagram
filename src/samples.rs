@@ -169,4 +169,43 @@ wire U1.y -> PS
 wire U2.y -> PC
 "#,
     },
+    SampleCircuit {
+        name: "シーケンス制御 (タイマー)",
+        description: "b接点停止・a接点自己保持・リレー・オンディレイタイマー・豆電球によるシーケンス制御回路",
+        dsl: r#"# Kairozu 回路記述コード (.krz)
+title "シーケンス制御（自己保持＋オンディレイタイマー回路）"
+style jis
+
+# 素子一覧（停止b接点・起動a接点・自己保持・リレー・タイマー・限時a/b接点・豆電球）
+VCC   V24   ( 4,  3) "+24V"
+PBB   PB0   ( 8,  6) "停止(b)"
+PB    PB1   (14,  6) "起動(a)"
+RY    R1    (22,  6) "リレー"
+SW    R1a   (14, 10) "自己保持" label="R1-a"
+TMR   T1    (22, 10) "5s"
+TA    T1a   (14, 14) "5秒後ON" label="T1-a"
+BULB  BL1   (22, 14) "豆電球"
+TB    T1b   (14, 18) "5秒後OFF" label="T1-b"
+LAMP  LP1   (22, 18) "待機灯"
+GND   G0    (26, 20)
+
+# 配線（左母線 +24V / 右母線 0V のラダー形式）
+wire V24 -> (4, 6) -> (4, 14) -> (4, 18)
+wire (4, 6) -> PB0.a
+wire PB0.b -> PB1.a
+wire PB1.b -> R1.a
+wire R1.b -> (26, 6)
+wire (11, 6) -> (11, 10) -> R1a.a
+wire R1a.b -> (17, 10) -> (17, 6)
+wire (18, 6) -> (18, 10) -> T1.a
+wire T1.b -> (26, 10)
+wire (4, 14) -> T1a.a
+wire T1a.b -> BL1.a
+wire BL1.b -> (26, 14)
+wire (4, 18) -> T1b.a
+wire T1b.b -> LP1.a
+wire LP1.b -> (26, 18)
+wire (26, 6) -> (26, 10) -> (26, 14) -> (26, 18) -> G0
+"#,
+    },
 ];

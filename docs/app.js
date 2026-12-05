@@ -782,7 +782,8 @@ function renderPalette() {
     { id: "Sources", label: "電源" },
     { id: "Semiconductors", label: "半導体" },
     { id: "Logic", label: "論理" },
-    { id: "SwitchesMeters", label: "他" },
+    { id: "Sequence", label: "シーケンス" },
+    { id: "SwitchesMeters", label: "計器・他" },
   ];
   dom.categoryPills.innerHTML = "";
   for (const p of pills) {

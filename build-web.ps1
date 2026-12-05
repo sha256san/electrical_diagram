@@ -7,12 +7,20 @@ if (-not ((rustup target list --installed) -contains "wasm32-unknown-unknown")) 
 
 $sysroot = (rustc --print sysroot).Trim()
 $mingwGcc = "$sysroot\lib\rustlib\x86_64-pc-windows-gnu\bin\self-contained\x86_64-w64-mingw32-gcc.exe"
-if (Test-Path $mingwGcc) {
-    $env:CARGO_TARGET_X86_64_PC_WINDOWS_GNU_LINKER = $mingwGcc
+$prevLinker = $env:CARGO_TARGET_X86_64_PC_WINDOWS_GNU_LINKER
+try {
+    if (Test-Path $mingwGcc) {
+        $env:CARGO_TARGET_X86_64_PC_WINDOWS_GNU_LINKER = $mingwGcc
+    }
+    cargo build --lib --target wasm32-unknown-unknown --profile release-wasm
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+} finally {
+    if ($null -eq $prevLinker) {
+        Remove-Item Env:CARGO_TARGET_X86_64_PC_WINDOWS_GNU_LINKER -ErrorAction SilentlyContinue
+    } else {
+        $env:CARGO_TARGET_X86_64_PC_WINDOWS_GNU_LINKER = $prevLinker
+    }
 }
-
-cargo build --lib --target wasm32-unknown-unknown --profile release-wasm
-if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 $docsDir = Join-Path $PSScriptRoot "docs"
 New-Item -ItemType Directory -Force $docsDir | Out-Null
